@@ -7,6 +7,7 @@ import '../utils/izin_perangkat.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/foto_card.dart';
 import 'detail_foto_screen.dart';
+import 'kamera_preview_screen.dart';
 
 /// Opsi pengurutan daftar foto pada galeri.
 enum UrutanGaleri { terbaru, terlama, judulAZ, judulZA }
@@ -455,6 +456,14 @@ class _GaleriScreenState extends State<GaleriScreen> {
               },
             ),
             ListTile(
+              leading: const Icon(Icons.camera),
+              title: const Text('Pratinjau Kamera Langsung'),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                _bukaKameraLangsung(context);
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.photo_library),
               title: const Text('Pilih dari Galeri'),
               onTap: () {
@@ -464,6 +473,28 @@ class _GaleriScreenState extends State<GaleriScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Future<void> _bukaKameraLangsung(BuildContext context) async {
+    final status = await mintaIzinKamera();
+    if (!context.mounted) return;
+    if (status == StatusIzin.ditolak) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Izin kamera ditolak. Aktifkan izin untuk melanjutkan.'),
+        ),
+      );
+      return;
+    }
+    if (status == StatusIzin.ditolakPermanen) {
+      await _tampilkanDialogPengaturan(context);
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const KameraPreviewScreen(),
       ),
     );
   }
