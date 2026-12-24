@@ -39,7 +39,7 @@ class FotoDokumentasi {
     String? id,
     String? pathFoto,
     String? judul,
-    DateTime? waktuAmb,
+    DateTime? waktuAmbil,
   }) {
     return FotoDokumentasi(
       id: id ?? this.id,
